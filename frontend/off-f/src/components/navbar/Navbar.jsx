@@ -8,12 +8,10 @@ import { useContext, useState } from "react";
 import { createMeeting } from "../../services/meetingService.js";
 import userAuth from "../../hooks/userAuth";
 
-
 export default function Navbar() {
   const navigate = useNavigate();
-  const { user } = useContext(AuthContext);
   const [meetingId, setMeetingId] = useState("");
-  const { logout, loading, error } = userAuth();
+  const { user, logout, loading, error } = userAuth();
 
   // Handle new meeting create
   const handleCreateMeeting = async () => {
@@ -34,15 +32,15 @@ export default function Navbar() {
   };
 
   // Handle logout user
-const handleLogoutUser = async () => {
-  try {
-    await logout();
+  const handleLogoutUser = async () => {
+    try {
+      await logout();
 
-    navigate("/");
-  } catch (error) {
-    console.log(error);
-  }
-};
+      navigate("/");
+    } catch (error) {
+      console.log(error);
+    }
+  };
   return (
     <>
       <nav className={styles.navContainer}>
@@ -53,25 +51,32 @@ const handleLogoutUser = async () => {
         </div>
         <div className={styles.searchBarContainer}>
           {/* search container */}
-          <div className={styles.inputBox}>
-            {/* meeting id input fields */}
-            <input
-              type="text"
-              placeholder="Enter meeting ID"
-              onChange={(e) => setMeetingId(e.target.value)}
-            />
-            <Button
-              innerText={"Join"}
-              type={"Join"}
-              onClick={handleJoinMeeting}
-            />
-          </div>
-          <Button
-            innerText={"new"}
-            icon={<VideoCallIcon />}
-            type={"newMeeting"}
-            onClick={handleCreateMeeting}
-          />
+          {user ? (
+            <>
+              <div className={styles.inputBox}>
+                {/* meeting id input fields */}
+
+                <input
+                  type="text"
+                  placeholder="Enter meeting ID"
+                  onChange={(e) => setMeetingId(e.target.value)}
+                />
+                <Button
+                  innerText={"Join"}
+                  type={"Join"}
+                  onClick={handleJoinMeeting}
+                />
+              </div>
+              <Button
+                innerText={"new"}
+                icon={<VideoCallIcon />}
+                type={"newMeeting"}
+                onClick={handleCreateMeeting}
+              />
+            </>
+          ) : (
+            ""
+          )}
         </div>
         {!user ? (
           <div className={styles.buttonContiner}>

@@ -47,13 +47,6 @@ const webhookReceiver = new WebhookReceiver(
 );
 
 // LiveKit Webhook
-
-const webhookReceiver = new WebhookReceiver(
-  process.env.LIVEKIT_API_KEY,
-  process.env.LIVEKIT_API_SECRET
-);
-
-// LiveKit Webhook
 app.post(
   "/webhook/livekit",
   express.raw({ type: "application/webhook+json" }),
