@@ -3,33 +3,96 @@ import Button from "../buttons/Button";
 import VideoCallIcon from "@mui/icons-material/VideoCall";
 import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
+import { AuthContext } from "../../context/AuthContext.jsx";
+import { useContext, useState } from "react";
+import { createMeeting } from "../../services/meetingService.js";
+import userAuth from "../../hooks/userAuth";
+
 
 export default function Navbar() {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
+  const { user } = useContext(AuthContext);
+  const [meetingId, setMeetingId] = useState("");
+  const { logout, loading, error } = userAuth();
 
+  // Handle new meeting create
+  const handleCreateMeeting = async () => {
+    try {
+      const data = await createMeeting();
+      navigate(`/meeting/${data.roomId}`);
+    } catch (error) {
+      console.log(error.response?.data?.message || error.message);
+    }
+  };
+
+  // Handle participant  join meeting
+  const handleJoinMeeting = () => {
+    if (!meetingId.trim()) {
+      return;
+    }
+    navigate(`/meeting/${meetingId.trim()}`);
+  };
+
+  // Handle logout user
+const handleLogoutUser = async () => {
+  try {
+    await logout();
+
+    navigate("/");
+  } catch (error) {
+    console.log(error);
+  }
+};
   return (
     <>
       <nav className={styles.navContainer}>
         <div className={styles.logoContainer}>
-          <Link to="/"><img src="/images/logo.png" alt="" /></Link>
-          
+          <Link to="/">
+            <img src="/images/logo.png" alt="" />
+          </Link>
         </div>
         <div className={styles.searchBarContainer}>
           {/* search container */}
           <div className={styles.inputBox}>
-            <input type="text" placeholder="Enter meeting ID" />
-            <Button innerText={"Join"} type={"Join"} />
+            {/* meeting id input fields */}
+            <input
+              type="text"
+              placeholder="Enter meeting ID"
+              onChange={(e) => setMeetingId(e.target.value)}
+            />
+            <Button
+              innerText={"Join"}
+              type={"Join"}
+              onClick={handleJoinMeeting}
+            />
           </div>
           <Button
             innerText={"new"}
             icon={<VideoCallIcon />}
             type={"newMeeting"}
+            onClick={handleCreateMeeting}
           />
         </div>
-        <div className={styles.buttonContiner}>
-          <Button innerText={"Log in"} type={"logIn"} onClick={() => navigate("/login")} />
-          <Button innerText={"Sign Up Free"} type={"signUp"}  onClick={() => navigate("/signup")} />
-        </div>
+        {!user ? (
+          <div className={styles.buttonContiner}>
+            <Button
+              innerText={"Log in"}
+              type={"logIn"}
+              onClick={() => navigate("/login")}
+            />
+            <Button
+              innerText={"Sign Up Free"}
+              type={"signUp"}
+              onClick={() => navigate("/signup")}
+            />
+          </div>
+        ) : (
+          <Button
+            innerText={"logout"}
+            type={"signUp"}
+            onClick={handleLogoutUser}
+          />
+        )}
       </nav>
     </>
   );
